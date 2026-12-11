@@ -14,7 +14,7 @@ pip install -r requirements_minimal.txt
 python app.py
 ```
 
-On `main` today, `pip install` can fail with a `fastapi` / `starlette` version conflict (`starlette==1.3.1` in `requirements_minimal.txt`). That is tracked in [PR #4](https://github.com/Autonomous-Agentic-Workflows/GenAIMindMapFlowBuilder/pull/4); until it merges, install only after adjusting pins per that PR or use a venv where dependencies already resolve.
+The earlier `fastapi` / `starlette` pip conflict is fixed on `main` by [PR #4](https://github.com/Autonomous-Agentic-Workflows/GenAIMindMapFlowBuilder/pull/4): `requirements_minimal.txt` no longer pins `starlette` (FastAPI pulls in a compatible version) and now includes `python-multipart` for upload routes. The install was not re-run while updating this README (unverified).
 
 The API listens on `http://localhost:8000` (all interfaces in `app.py`). Interactive docs:
 
@@ -82,9 +82,9 @@ Note: an older root README mentioned `requirements_core.txt` and several root ma
 ## Contributing and testing
 
 ```bash
-# backend (from repo root — matches AGENTS.md)
+# backend import smoke (the same check the Neurite integration workflow runs)
 pip install -r backend/requirements_minimal.txt
-python -c "from backend.routers import flows, qa, ingestion, sql, nodes"
+PYTHONPATH=backend python -c "import app; print('FastAPI app initialized')"
 
 # or run the server from backend/
 cd backend && pip install -r requirements_minimal.txt && python app.py
@@ -93,7 +93,7 @@ cd backend && pip install -r requirements_minimal.txt && python app.py
 cd frontend && npm install && npm run build
 ```
 
-GitHub Actions workflows under `.github/workflows/` include `backend-ci.yml`, `frontend-ci.yml`, `pr-checks.yml`, and `neurite-integration.yml` (plus agent dispatch workflows). There is no checked-in `pytest` suite in this tree.
+GitHub Actions workflows under `.github/workflows/` include `backend-ci.yml`, `frontend-ci.yml`, `pr-checks.yml`, and `neurite-integration.yml` (plus agent dispatch workflows). The old App Pipeline caller (`pipeline.yml`, which called the private `central-actions` repo) was removed in PR #4. There is no checked-in `pytest` suite in this tree.
 
 Open a pull request against `main`. Do not commit secrets or virtualenvs.
 
